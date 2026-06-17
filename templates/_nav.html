@@ -1,0 +1,83 @@
+<style>
+  .site-nav {
+    background: linear-gradient(135deg, #1f3a24, #3a5a40);
+    color: #fff;
+    padding: 0 2rem;
+    height: 66px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+    position: sticky; top: 0; z-index: 100;
+    font-family: 'Inter', sans-serif;
+  }
+  .site-nav .nav-brand { display: flex; align-items: center; gap: 0.75rem; text-decoration: none; color: #fff; }
+  .site-nav .nav-brand .brand-icon { font-size: 1.5rem; }
+  .site-nav .nav-brand h1 { font-size: 1.2rem; font-family: 'DM Serif Display', serif; margin: 0; }
+  .site-nav .brand-tagline { color: #a3b18a; font-size: 0.7rem; font-family: 'JetBrains Mono', monospace; display: block; }
+  .site-nav .nav-links { display: flex; align-items: center; gap: 1.75rem; }
+  .site-nav .nav-links a {
+    color: #d8e8d3; text-decoration: none; font-size: 0.85rem; font-weight: 600;
+    transition: color 0.2s; position: relative; padding-bottom: 4px;
+  }
+  .site-nav .nav-links a:hover, .site-nav .nav-links a.active { color: #fff; }
+  .site-nav .nav-links a.active::after {
+    content: ''; position: absolute; bottom: -2px; left: 0; right: 0; height: 2px; background: #a3b18a; border-radius: 2px;
+  }
+  .site-nav .btn-nav-cta {
+    padding: 0.45rem 1.1rem; background: #588157; color: #fff; border: none; border-radius: 6px;
+    font-size: 0.8rem; font-weight: 700; text-decoration: none; transition: background 0.2s;
+  }
+  .site-nav .btn-nav-cta:hover { background: #a3b18a; color: #1c2b1e; }
+  .site-nav .btn-logout {
+    padding: 0.4rem 1rem; background: transparent; border: 1.5px solid #a3b18a; color: #fff;
+    border-radius: 6px; font-size: 0.78rem; text-decoration: none; font-weight: 600; transition: background 0.2s;
+  }
+  .site-nav .btn-logout:hover { background: #c1392b; border-color: #c1392b; }
+  .nav-burger { display: none; background: transparent; border: none; color: #fff; font-size: 1.4rem; cursor: pointer; }
+
+  @media (max-width: 800px) {
+    .site-nav .nav-links { position: absolute; top: 66px; left: 0; right: 0; background: #1f3a24; flex-direction: column; align-items: flex-start; padding: 1rem 2rem; gap: 1rem; display: none; }
+    .site-nav .nav-links.open { display: flex; }
+    .nav-burger { display: block; }
+  }
+
+  /* ── Footer ── */
+  .site-footer {
+    background: #1c2b1e; color: #d8e8d3; padding: 2.5rem 2rem 1.5rem;
+    font-family: 'Inter', sans-serif; margin-top: auto;
+  }
+  .footer-inner { max-width: 1280px; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2rem; }
+  .footer-brand { max-width: 320px; }
+  .footer-brand .brand-icon { font-size: 1.4rem; }
+  .footer-brand h3 { font-family: 'DM Serif Display', serif; color: #fff; font-size: 1.1rem; margin: 0.5rem 0; }
+  .footer-brand p { font-size: 0.8rem; color: #a3b18a; line-height: 1.6; }
+  .footer-cols { display: flex; gap: 3rem; flex-wrap: wrap; }
+  .footer-col h4 { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: #a3b18a; margin-bottom: 0.85rem; }
+  .footer-col a { display: block; color: #d8e8d3; font-size: 0.85rem; text-decoration: none; margin-bottom: 0.6rem; transition: color 0.2s; }
+  .footer-col a:hover { color: #fff; }
+  .footer-bottom { max-width: 1280px; margin: 2rem auto 0; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 1.25rem; text-align: center; font-size: 0.75rem; color: #7e9482; }
+</style>
+
+<header class="site-nav">
+  <a href="/" class="nav-brand">
+    <span class="brand-icon">🥦</span>
+    <div>
+      <h1>Smart Pantry Planner</h1>
+      <span class="brand-tagline">AI-Powered Kitchen Assistant</span>
+    </div>
+  </a>
+  <button class="nav-burger" onclick="document.getElementById('navLinks').classList.toggle('open')">☰</button>
+  <nav class="nav-links" id="navLinks">
+    <a href="/" class="{{ 'active' if active=='home' else '' }}">Home</a>
+    <a href="/about" class="{{ 'active' if active=='about' else '' }}">About</a>
+    <a href="/contact" class="{{ 'active' if active=='contact' else '' }}">Contact</a>
+    {% if current_user.is_authenticated %}
+      <a href="/dashboard" class="{{ 'active' if active=='dashboard' else '' }}">Dashboard</a>
+      <a href="/logout" class="btn-logout">Logout</a>
+    {% else %}
+      <a href="/login" class="{{ 'active' if active=='login' else '' }}">Login</a>
+      <a href="/register" class="btn-nav-cta">Get Started</a>
+    {% endif %}
+  </nav>
+</header>

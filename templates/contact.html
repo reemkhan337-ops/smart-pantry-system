@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contact – Smart Pantry Planner</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600;700&family=JetBrains+Mono&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --moss: #3a5a40; --fern: #588157; --sage: #a3b18a; --parchment: #faf7f2;
+      --cream: #f0ebe0; --amber: #e07b39; --red-soft: #c1392b; --red-light: #fde3df;
+      --green-light: #ddeedd; --ink: #1c2b1e; --ink-muted: #4a5c4d; --rule: #d6cfc3; --white: #ffffff;
+      --radius-md: 12px; --radius-sm: 8px;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', sans-serif; background: var(--parchment); color: var(--ink); display: flex; flex-direction: column; min-height: 100vh; }
+    h1, h2, h3 { font-family: 'DM Serif Display', serif; }
+
+    .page-hero {
+      background: linear-gradient(135deg, #1f3a24, #3a5a40); color: #fff;
+      padding: 3.5rem 2rem; text-align: center;
+    }
+    .page-hero .eyebrow { font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--sage); margin-bottom: 0.75rem; }
+    .page-hero h1 { font-size: clamp(2rem, 4vw, 2.8rem); margin-bottom: 0.75rem; }
+    .page-hero p { color: #d8e8d3; max-width: 520px; margin: 0 auto; font-size: 0.95rem; line-height: 1.7; }
+
+    .section { max-width: 1000px; margin: 0 auto; padding: 4rem 2rem; }
+    .contact-grid { display: grid; grid-template-columns: 1fr 1.3fr; gap: 2.5rem; }
+    @media (max-width: 800px) { .contact-grid { grid-template-columns: 1fr; } }
+
+    /* Info side */
+    .info-card { background: var(--white); border: 1.5px solid var(--rule); border-radius: var(--radius-md); padding: 1.75rem; margin-bottom: 1.25rem; }
+    .info-card h3 { font-size: 1rem; color: var(--moss); margin-bottom: 0.4rem; }
+    .info-card p { font-size: 0.85rem; color: var(--ink-muted); line-height: 1.6; }
+    .info-icon { font-size: 1.4rem; margin-bottom: 0.6rem; display: block; }
+    .info-list { display: flex; flex-direction: column; gap: 0.6rem; margin-top: 1rem; }
+    .info-list .item { display: flex; align-items: center; gap: 0.6rem; font-size: 0.85rem; color: var(--ink-muted); }
+
+    /* Form side */
+    .form-card { background: var(--white); border: 1.5px solid var(--rule); border-radius: var(--radius-md); padding: 2rem; }
+    .form-card h2 { font-size: 1.4rem; color: var(--ink); margin-bottom: 0.4rem; }
+    .form-card .sub { font-size: 0.85rem; color: var(--ink-muted); margin-bottom: 1.5rem; }
+    .form-group { margin-bottom: 1.1rem; }
+    .form-group label { display: block; font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-muted); margin-bottom: 0.4rem; }
+    .form-group input, .form-group textarea {
+      width: 100%; padding: 0.7rem 0.85rem; border: 1.5px solid var(--rule); border-radius: var(--radius-sm);
+      outline: none; background: var(--parchment); font-size: 0.875rem; color: var(--ink); font-family: inherit;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .form-group textarea { min-height: 130px; resize: vertical; }
+    .form-group input:focus, .form-group textarea:focus { border-color: var(--fern); background: var(--white); box-shadow: 0 0 0 3px rgba(88,129,87,0.1); }
+
+    .btn-submit {
+      width: 100%; height: 46px; background: linear-gradient(135deg, #3a5a40, #588157); color: #fff; border: none;
+      border-radius: var(--radius-sm); font-size: 0.9rem; font-weight: 700; cursor: pointer; margin-top: 0.5rem;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .btn-submit:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(58,90,64,0.35); }
+
+    .flash-msg { border-radius: var(--radius-sm); padding: 0.65rem 0.9rem; font-size: 0.8rem; margin-bottom: 1.2rem; display: flex; align-items: center; gap: 0.5rem; }
+    .flash-error { background: var(--red-light); color: var(--red-soft); border: 1px solid #f6c3be; }
+    .flash-success { background: var(--green-light); color: var(--moss); border: 1px solid #a3c4a3; }
+  </style>
+</head>
+<body>
+
+  {% include '_nav.html' %}
+
+  <div class="page-hero">
+    <div class="eyebrow">Get In Touch</div>
+    <h1>We'd love to hear from you</h1>
+    <p>Questions, feedback, or feature ideas — send us a message and we'll get back to you as soon as we can.</p>
+  </div>
+
+  <section class="section">
+    <div class="contact-grid">
+      <div>
+        <div class="info-card">
+          <span class="info-icon">💬</span>
+          <h3>General Inquiries</h3>
+          <p>Have a question about how Smart Pantry Planner works? We're happy to help.</p>
+        </div>
+        <div class="info-card">
+          <span class="info-icon">💡</span>
+          <h3>Feature Requests</h3>
+          <p>Got an idea for a feature that would make your kitchen smarter? Tell us about it.</p>
+        </div>
+        <div class="info-card">
+          <span class="info-icon">🐞</span>
+          <h3>Bug Reports</h3>
+          <p>Found something that isn't working right? Let us know and we'll take a look.</p>
+          <div class="info-list">
+            <div class="item">📧 support@smartpantryplanner.app</div>
+            <div class="item">🕐 We typically respond within 1–2 business days</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-card">
+        <h2>Send a message</h2>
+        <p class="sub">Fill out the form below and we'll get back to you shortly.</p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="flash-msg {% if category == 'error' %}flash-error{% else %}flash-success{% endif %}">
+                {{ '⚠️' if category == 'error' else '✅' }} {{ message }}
+              </div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <form method="POST">
+          <div class="form-group">
+            <label>Your Name</label>
+            <input type="text" name="name" placeholder="Jane Doe" required />
+          </div>
+          <div class="form-group">
+            <label>Email Address</label>
+            <input type="email" name="email" placeholder="you@example.com" required />
+          </div>
+          <div class="form-group">
+            <label>Message</label>
+            <textarea name="message" placeholder="Tell us what's on your mind..." required></textarea>
+          </div>
+          <button type="submit" class="btn-submit">Send Message →</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  {% include '_footer.html' %}
+
+</body>
+</html>

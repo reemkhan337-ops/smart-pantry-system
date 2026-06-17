@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>About – Smart Pantry Planner</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600;700&family=JetBrains+Mono&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --moss: #3a5a40; --fern: #588157; --sage: #a3b18a; --parchment: #faf7f2;
+      --cream: #f0ebe0; --amber: #e07b39; --amber-light: #f9d8bc;
+      --red-soft: #c1392b; --ink: #1c2b1e; --ink-muted: #4a5c4d; --rule: #d6cfc3; --white: #ffffff;
+      --radius-md: 12px;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', sans-serif; background: var(--parchment); color: var(--ink); display: flex; flex-direction: column; min-height: 100vh; }
+    h1, h2, h3 { font-family: 'DM Serif Display', serif; }
+
+    .page-hero {
+      background: linear-gradient(135deg, #1f3a24, #3a5a40);
+      color: #fff; padding: 3.5rem 2rem; text-align: center;
+    }
+    .page-hero .eyebrow { font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--sage); margin-bottom: 0.75rem; }
+    .page-hero h1 { font-size: clamp(2rem, 4vw, 2.8rem); margin-bottom: 0.75rem; }
+    .page-hero p { color: #d8e8d3; max-width: 560px; margin: 0 auto; font-size: 0.95rem; line-height: 1.7; }
+
+    .section { max-width: 1000px; margin: 0 auto; padding: 4rem 2rem; }
+
+    /* Mission */
+    .mission { display: grid; grid-template-columns: 1.1fr 1fr; gap: 3rem; align-items: center; }
+    @media (max-width: 800px) { .mission { grid-template-columns: 1fr; } }
+    .mission h2 { font-size: 1.8rem; color: var(--moss); margin-bottom: 1rem; }
+    .mission p { color: var(--ink-muted); line-height: 1.75; margin-bottom: 1rem; font-size: 0.92rem; }
+    .stat-card { background: var(--white); border: 1.5px solid var(--rule); border-radius: var(--radius-md); padding: 1.5rem; }
+    .stat-row { display: flex; justify-content: space-between; align-items: center; padding: 0.85rem 0; border-bottom: 1px solid var(--rule); }
+    .stat-row:last-child { border-bottom: none; }
+    .stat-row .num { font-family: 'DM Serif Display', serif; font-size: 1.6rem; color: var(--amber); }
+    .stat-row .label { font-size: 0.8rem; color: var(--ink-muted); }
+
+    /* Values grid */
+    .values-section { background: var(--cream); }
+    .section-head { text-align: center; max-width: 600px; margin: 0 auto 3rem; }
+    .section-head .eyebrow { font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--fern); margin-bottom: 0.5rem; }
+    .section-head h2 { font-size: 1.9rem; color: var(--ink); margin-bottom: 0.6rem; }
+    .section-head p { color: var(--ink-muted); font-size: 0.92rem; line-height: 1.6; }
+    .values-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+    @media (max-width: 800px) { .values-grid { grid-template-columns: 1fr; } }
+    .value-card { background: var(--white); border: 1.5px solid var(--rule); border-radius: var(--radius-md); padding: 1.75rem; }
+    .value-card .icon { font-size: 1.6rem; margin-bottom: 0.85rem; }
+    .value-card h3 { font-size: 1.05rem; margin-bottom: 0.5rem; }
+    .value-card p { font-size: 0.85rem; color: var(--ink-muted); line-height: 1.65; }
+
+    /* Tech stack */
+    .tech-list { display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: center; margin-top: 1.5rem; }
+    .tech-chip {
+      background: var(--white); border: 1.5px solid var(--rule); border-radius: 99px;
+      padding: 0.5rem 1.2rem; font-size: 0.8rem; font-weight: 600; color: var(--moss);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .cta-banner {
+      background: linear-gradient(135deg, #3a5a40, #588157); color: #fff; border-radius: var(--radius-md);
+      padding: 2.75rem 2rem; text-align: center; margin-top: 3rem;
+    }
+    .cta-banner h2 { font-size: 1.7rem; margin-bottom: 0.6rem; }
+    .cta-banner p { color: #d8e8d3; font-size: 0.9rem; margin-bottom: 1.5rem; }
+    .btn-cta { padding: 0.8rem 1.9rem; background: var(--amber); color: #fff; border: none; border-radius: 8px; font-size: 0.92rem; font-weight: 700; text-decoration: none; transition: transform 0.15s; }
+    .btn-cta:hover { transform: translateY(-2px); }
+  </style>
+</head>
+<body>
+
+  {% include '_nav.html' %}
+
+  <div class="page-hero">
+    <div class="eyebrow">About Us</div>
+    <h1>Built to fight food waste, one pantry at a time</h1>
+    <p>Smart Pantry Planner started as a simple idea: most food waste happens not because people don't care, but because they lose track of what's in their kitchen. We built a tool that remembers for you.</p>
+  </div>
+
+  <section class="section">
+    <div class="mission">
+      <div>
+        <h2>Our Mission</h2>
+        <p>Every year, households throw away food simply because it's forgotten at the back of the fridge until it's too late. Smart Pantry Planner exists to close that gap — between what you buy and what you actually use.</p>
+        <p>By combining a simple inventory tracker with real-time expiry alerts and AI-powered recipe suggestions, we help you turn "about to expire" ingredients into your next meal, instead of your next trip to the trash.</p>
+        <p>Whether you're a student managing a small kitchen, a busy parent juggling groceries, or just someone who hates waste — this app is built for you.</p>
+      </div>
+      <div class="stat-card">
+        <div class="stat-row"><span class="label">Track ingredients with</span><span class="num">Expiry Dates</span></div>
+        <div class="stat-row"><span class="label">Get notified via</span><span class="num">Email Alerts</span></div>
+        <div class="stat-row"><span class="label">Recipe ideas powered by</span><span class="num">AI</span></div>
+        <div class="stat-row"><span class="label">Your data is</span><span class="num">Private</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section values-section">
+    <div class="section-head">
+      <div class="eyebrow">What We Stand For</div>
+      <h2>Our core values</h2>
+      <p>The principles that guide every feature we build.</p>
+    </div>
+    <div class="values-grid">
+      <div class="value-card">
+        <div class="icon">🌱</div>
+        <h3>Sustainability First</h3>
+        <p>Reducing household food waste is good for your wallet and the planet. Every feature is designed with that goal in mind.</p>
+      </div>
+      <div class="value-card">
+        <div class="icon">🤖</div>
+        <h3>Smart, Not Complicated</h3>
+        <p>AI should make your life easier, not harder. Our recipe suggestions are practical, relevant, and based on what you already have.</p>
+      </div>
+      <div class="value-card">
+        <div class="icon">🔐</div>
+        <h3>Privacy by Design</h3>
+        <p>Your pantry is yours. Accounts are secured with hashed passwords, and your data is never shared.</p>
+      </div>
+    </div>
+
+    <div class="section-head" style="margin-top: 3.5rem; margin-bottom: 1rem;">
+      <div class="eyebrow">Under the Hood</div>
+      <h2>Built with</h2>
+    </div>
+    <div class="tech-list">
+      <span class="tech-chip">🐍 Flask</span>
+      <span class="tech-chip">🗄️ SQLAlchemy + SQLite</span>
+      <span class="tech-chip">🔑 Flask-Login</span>
+      <span class="tech-chip">🔒 Bcrypt</span>
+      <span class="tech-chip">🍳 Spoonacular API</span>
+      <span class="tech-chip">📧 Gmail SMTP</span>
+    </div>
+
+    <div class="cta-banner">
+      <h2>Ready to stop wasting food?</h2>
+      <p>Create your free account and start tracking your pantry today.</p>
+      <a href="/register" class="btn-cta">Create Free Account →</a>
+    </div>
+  </section>
+
+  {% include '_footer.html' %}
+
+</body>
+</html>

@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Pantry Planner</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600;700&family=JetBrains+Mono&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --moss: #3a5a40; --fern: #588157; --sage: #a3b18a; --parchment: #faf7f2;
+      --cream: #f0ebe0; --amber: #e07b39; --amber-light: #f9d8bc;
+      --red-soft: #c1392b; --red-light: #fde3df; --green-light: #ddeedd;
+      --ink: #1c2b1e; --ink-muted: #4a5c4d; --rule: #d6cfc3; --white: #ffffff;
+      --radius-md: 12px; --radius-sm: 6px;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', sans-serif; background: var(--parchment); color: var(--ink); display: flex; flex-direction: column; min-height: 100vh; }
+    h1, h2, h3 { font-family: 'DM Serif Display', serif; }
+    button { cursor: pointer; font-family: inherit; }
+
+    /* ── Header ── */
+    header {
+      background: linear-gradient(135deg, #1f3a24, #3a5a40);
+      color: #fff; padding: 0 2rem; height: 66px;
+      display: flex; align-items: center; justify-content: space-between;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.2); position: sticky; top: 0; z-index: 100;
+    }
+    .header-brand { display: flex; align-items: center; gap: 0.75rem; }
+    .brand-icon { font-size: 1.5rem; }
+    .header-brand h1 { font-size: 1.2rem; font-family: 'DM Serif Display', serif; }
+    .brand-tagline { color: var(--sage); font-size: 0.7rem; font-family: 'JetBrains Mono', monospace; display: block; }
+    .nav-right { display: flex; align-items: center; gap: 1rem; }
+    .nav-user { color: #d8e8d3; font-size: 0.8rem; }
+    .btn-logout {
+      padding: 0.4rem 1rem; background: transparent; border: 1.5px solid var(--sage);
+      color: #fff; border-radius: var(--radius-sm); font-size: 0.78rem;
+      text-decoration: none; font-weight: 600; transition: background 0.2s;
+    }
+    .btn-logout:hover { background: var(--red-soft); border-color: var(--red-soft); }
+
+    /* ── Stats Bar ── */
+    .stats-bar {
+      background: var(--white); border-bottom: 1px solid var(--rule);
+      padding: 0.85rem 2rem; display: flex; gap: 2rem; overflow-x: auto; align-items: center;
+    }
+    .stat-item { display: flex; align-items: center; gap: 0.5rem; white-space: nowrap; }
+    .stat-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+    .stat-label { font-size: 0.72rem; color: var(--ink-muted); }
+    .stat-value { font-size: 0.95rem; font-weight: 700; color: var(--ink); }
+    .btn-email-alert {
+      margin-left: auto; height: 36px; padding: 0 1rem; background: var(--amber); color: #fff;
+      border: none; border-radius: 99px; font-size: 0.75rem; font-weight: 700; white-space: nowrap;
+      transition: background 0.2s, transform 0.1s;
+    }
+    .btn-email-alert:hover { background: #c96a2e; transform: translateY(-1px); }
+    .btn-email-alert:disabled { background: var(--sage); cursor: not-allowed; transform: none; }
+
+    /* ── Layout ── */
+    .app-layout { display: grid; grid-template-columns: 1fr 400px; gap: 1.5rem; max-width: 1280px; margin: 1.5rem auto; padding: 0 1.5rem; width: 100%; flex: 1; }
+    @media(max-width: 900px){ .app-layout { grid-template-columns: 1fr; } }
+
+    /* ── Panel ── */
+    .panel { background: var(--white); border-radius: var(--radius-md); border: 1px solid var(--rule); overflow: hidden; margin-bottom: 1.5rem; }
+    .panel-header { padding: 0.9rem 1.5rem; background: var(--cream); border-bottom: 1px solid var(--rule); display: flex; justify-content: space-between; align-items: center; }
+    .panel-header h2 { font-size: 1.05rem; color: var(--moss); }
+    .panel-body { padding: 1.5rem; }
+
+    /* ── Add Form (now 5 cols) ── */
+    .add-form { display: grid; grid-template-columns: 1.4fr 1fr 1.2fr 1fr auto; gap: 0.6rem; align-items: end; }
+    @media(max-width:850px){ .add-form { grid-template-columns: 1fr 1fr; } }
+    .form-group { display: flex; flex-direction: column; gap: 0.3rem; }
+    .form-group label { font-size: 0.68rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-muted); }
+    .form-group input, .form-group select {
+      height: 40px; padding: 0 0.75rem; border: 1.5px solid var(--rule);
+      border-radius: var(--radius-sm); outline: none; background: var(--parchment);
+      font-size: 0.85rem; color: var(--ink); font-family: inherit;
+    }
+    .form-group input:focus, .form-group select:focus { border-color: var(--fern); background: var(--white); box-shadow: 0 0 0 3px rgba(88,129,87,0.1); }
+    .btn-add { height: 40px; padding: 0 1.2rem; background: var(--moss); color: #fff; border: none; border-radius: var(--radius-sm); font-weight: 700; font-size: 0.85rem; transition: background 0.2s, transform 0.1s; white-space: nowrap; }
+    .btn-add:hover { background: var(--fern); transform: translateY(-1px); }
+
+    /* ── AI Predict Hint box (appears under form after prediction) ── */
+    #predict-hint {
+      margin-top: 0.75rem; padding: 0.75rem 1rem;
+      background: #eaf4eb; border: 1.5px solid var(--sage);
+      border-radius: var(--radius-sm); font-size: 0.8rem;
+      color: var(--moss); display: none; line-height: 1.55;
+    }
+    #predict-hint strong { color: var(--moss); }
+    #predict-hint .hint-date {
+      display: inline-block; margin-top: 0.35rem;
+      background: var(--moss); color: #fff; border-radius: 99px;
+      padding: 0.15rem 0.7rem; font-size: 0.72rem; font-weight: 700;
+      cursor: pointer; transition: background 0.15s;
+    }
+    #predict-hint .hint-date:hover { background: var(--fern); }
+
+    /* ── Search & Filter Bar ── */
+    .filter-bar { display: flex; gap: 0.75rem; margin-bottom: 1rem; flex-wrap: wrap; }
+    .search-input {
+      flex: 1; min-width: 150px; height: 36px; padding: 0 0.75rem 0 2rem;
+      border: 1.5px solid var(--rule); border-radius: var(--radius-sm);
+      outline: none; background: var(--parchment); font-size: 0.82rem; font-family: inherit;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%234a5c4d' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.35-4.35'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: 0.6rem center;
+    }
+    .search-input:focus { border-color: var(--fern); background-color: var(--white); }
+    .filter-btn {
+      height: 36px; padding: 0 0.85rem; border: 1.5px solid var(--rule);
+      border-radius: 99px; font-size: 0.75rem; font-weight: 600; background: var(--white);
+      color: var(--ink-muted); transition: all 0.2s;
+    }
+    .filter-btn.active { background: var(--moss); color: #fff; border-color: var(--moss); }
+    .filter-btn:hover:not(.active) { border-color: var(--fern); color: var(--fern); }
+
+    /* ── Inventory Item ── */
+    #inventory-list { display: flex; flex-direction: column; gap: 0.55rem; }
+    .inv-item {
+      display: grid; grid-template-columns: 1fr auto auto auto auto;
+      align-items: center; padding: 0.8rem 1rem;
+      border-radius: var(--radius-md); background: var(--parchment);
+      border: 1.5px solid var(--rule); gap: 0.5rem; transition: box-shadow 0.2s;
+    }
+    .inv-item:hover { box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+    .inv-item.border-expiring { border-left: 4px solid var(--amber); }
+    .inv-item.border-expired  { border-left: 4px solid var(--red-soft); }
+    .inv-item.border-fresh    { border-left: 4px solid var(--fern); }
+    .inv-name { font-weight: 600; font-size: 0.9rem; }
+    .inv-meta { font-size: 0.72rem; color: var(--ink-muted); font-family: 'JetBrains Mono', monospace; margin-top: 0.1rem; }
+
+    /* ── Predicted shelf-life chip shown on each item ── */
+    .pred-chip {
+      font-size: 0.62rem; padding: 0.18rem 0.55rem; border-radius: 99px;
+      background: #e8f5e9; color: var(--moss); border: 1px solid var(--sage);
+      font-family: 'JetBrains Mono', monospace; white-space: nowrap; font-weight: 600;
+      display: flex; align-items: center; gap: 0.2rem;
+    }
+    .pred-chip.over { background: var(--red-light); color: var(--red-soft); border-color: #f6c3be; }
+
+    .btn-icon { width: 30px; height: 30px; background: transparent; border: 1.5px solid var(--rule); border-radius: var(--radius-sm); color: var(--ink-muted); display: flex; align-items: center; justify-content: center; font-size: 0.8rem; transition: all 0.15s; }
+    .btn-edit:hover   { background: #e8f5e9; color: var(--moss); border-color: var(--moss); }
+    .btn-delete:hover { background: var(--red-light); color: var(--red-soft); border-color: var(--red-soft); }
+
+    .badge { padding: 0.2rem 0.55rem; border-radius: 99px; font-size: 0.62rem; font-weight: 700; text-transform: uppercase; white-space: nowrap; }
+    .badge-fresh    { background: var(--green-light); color: var(--moss); }
+    .badge-expiring { background: var(--amber-light); color: #a0450a; }
+    .badge-expired  { background: var(--red-light);   color: var(--red-soft); }
+
+    /* ── Edit Modal ── */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 200;
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; pointer-events: none; transition: opacity 0.2s;
+    }
+    .modal-overlay.open { opacity: 1; pointer-events: all; }
+    .modal {
+      background: var(--white); border-radius: 16px; padding: 2rem; width: 90%; max-width: 400px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3); transform: scale(0.95); transition: transform 0.2s;
+    }
+    .modal-overlay.open .modal { transform: scale(1); }
+    .modal h3 { font-size: 1.1rem; color: var(--moss); margin-bottom: 1.25rem; }
+    .modal .form-group { margin-bottom: 0.9rem; }
+    .modal .form-group input, .modal .form-group select { width: 100%; background: var(--parchment); }
+    .modal-actions { display: flex; gap: 0.75rem; margin-top: 1.25rem; }
+    .btn-save   { flex: 1; height: 40px; background: var(--moss); color: #fff; border: none; border-radius: var(--radius-sm); font-weight: 700; }
+    .btn-save:hover { background: var(--fern); }
+    .btn-cancel { height: 40px; padding: 0 1rem; background: var(--parchment); border: 1.5px solid var(--rule); border-radius: var(--radius-sm); color: var(--ink-muted); font-weight: 600; }
+
+    /* ── Recipes ── */
+    .expiring-banner { display: flex; gap: 0.75rem; background: var(--amber-light); border: 1.5px solid #f0b07a; border-radius: var(--radius-md); padding: 0.85rem 1rem; margin-bottom: 1rem; font-size: 0.8rem; align-items: flex-start; }
+    .recipe-card { border: 1.5px solid var(--rule); border-radius: var(--radius-md); overflow: hidden; margin-bottom: 0.8rem; background: var(--white); transition: box-shadow 0.2s; }
+    .recipe-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
+    .recipe-card.priority-high { border-color: var(--amber); }
+    .save-ribbon { background: var(--amber); color: #fff; font-size: 0.62rem; font-weight: 700; padding: 0.3rem 1rem; letter-spacing: 0.04em; text-transform: uppercase; }
+    .recipe-card-inner { padding: 0.85rem; display: flex; gap: 0.85rem; }
+    .recipe-img { width: 75px; height: 75px; object-fit: cover; border-radius: var(--radius-sm); border: 1px solid var(--rule); flex-shrink: 0; }
+    .recipe-name { font-size: 0.88rem; font-weight: 700; margin-bottom: 0.25rem; color: var(--ink); }
+    .recipe-desc { font-size: 0.73rem; color: var(--ink-muted); line-height: 1.4; margin-bottom: 0.4rem; }
+    .recipe-ingredients { display: flex; flex-wrap: wrap; gap: 0.25rem; }
+    .ing-tag { font-size: 0.63rem; padding: 0.15rem 0.45rem; border-radius: 99px; background: var(--cream); border: 1px solid var(--rule); color: var(--ink-muted); }
+    .ing-tag.missing { background: #fbeeed; color: var(--red-soft); border-color: #f6c3be; }
+
+    /* ── ML Predict Panel (right sidebar, below recipes) ── */
+    .predict-panel { background: var(--white); border-radius: var(--radius-md); border: 1px solid var(--rule); overflow: hidden; }
+    .predict-panel .panel-header { padding: 0.9rem 1.5rem; background: linear-gradient(135deg,#eaf4eb,#f0ebe0); border-bottom: 1px solid var(--rule); display: flex; justify-content: space-between; align-items: center; }
+    .predict-panel .panel-header h2 { font-size: 1.05rem; color: var(--moss); }
+    .predict-form-inner { padding: 1.25rem; display: flex; flex-direction: column; gap: 0.75rem; }
+    .predict-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+    .btn-predict {
+      height: 40px; background: var(--fern); color: #fff; border: none;
+      border-radius: var(--radius-sm); font-weight: 700; font-size: 0.85rem;
+      transition: background 0.2s, transform 0.1s;
+    }
+    .btn-predict:hover { background: var(--moss); transform: translateY(-1px); }
+    .btn-predict:disabled { background: var(--sage); transform: none; cursor: not-allowed; }
+    #predict-result {
+      display: none; padding: 1rem 1.25rem;
+      background: var(--cream); border-top: 1px solid var(--rule);
+    }
+    .predict-result-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+    .pred-stat { background: var(--white); border: 1px solid var(--rule); border-radius: var(--radius-sm); padding: 0.6rem 0.75rem; }
+    .pred-stat-label { font-size: 0.65rem; color: var(--ink-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .pred-stat-value { font-size: 1.15rem; font-weight: 700; color: var(--moss); font-family: 'JetBrains Mono', monospace; }
+    .pred-stat-sub { font-size: 0.65rem; color: var(--ink-muted); margin-top: 0.1rem; }
+    .pred-expiry-date { font-size: 0.8rem; color: var(--ink); margin-top: 0.6rem; }
+    .pred-expiry-date strong { color: var(--moss); font-family: 'JetBrains Mono', monospace; }
+    .btn-use-date {
+      margin-top: 0.6rem; width: 100%; height: 36px; background: var(--moss); color: #fff;
+      border: none; border-radius: var(--radius-sm); font-weight: 700; font-size: 0.8rem;
+      transition: background 0.15s;
+    }
+    .btn-use-date:hover { background: var(--fern); }
+    .pred-mae-note { font-size: 0.68rem; color: var(--ink-muted); margin-top: 0.5rem; text-align: center; }
+
+    /* ── Spinner ── */
+    .spinner { display: flex; align-items: center; justify-content: center; padding: 2rem; gap: 0.5rem; }
+    .spin { width: 20px; height: 20px; border: 2.5px solid var(--rule); border-top-color: var(--fern); border-radius: 50%; animation: spin 0.7s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Toast ── */
+    #toast { position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%) translateY(100px); background: var(--ink); color: #fff; padding: 0.6rem 1.4rem; border-radius: 99px; font-size: 0.8rem; opacity: 0; transition: all 0.3s; z-index: 300; white-space: nowrap; pointer-events: none; }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .empty-state { text-align: center; padding: 2.5rem 1rem; color: var(--ink-muted); }
+    .empty-state .empty-icon { font-size: 2.5rem; margin-bottom: 0.5rem; }
+    .empty-state p { font-size: 0.82rem; }
+  </style>
+</head>
+<body>
+
+{% include '_nav.html' %}
+
+<!-- Stats Bar -->
+<div class="stats-bar" id="stats-bar">
+  <div class="stat-item"><div class="stat-dot" style="background:#3a5a40"></div><span class="stat-label">Total Items</span>&nbsp;<span class="stat-value" id="s-total">—</span></div>
+  <div class="stat-item"><div class="stat-dot" style="background:#3a5a40"></div><span class="stat-label">Fresh</span>&nbsp;<span class="stat-value" id="s-fresh">—</span></div>
+  <div class="stat-item"><div class="stat-dot" style="background:#e07b39"></div><span class="stat-label">Expiring Soon</span>&nbsp;<span class="stat-value" id="s-expiring">—</span></div>
+  <div class="stat-item"><div class="stat-dot" style="background:#c1392b"></div><span class="stat-label">Expired</span>&nbsp;<span class="stat-value" id="s-expired">—</span></div>
+  <button class="btn-email-alert" onclick="sendExpiryAlert()" id="email-alert-btn">📧 Email Me Expiry Alert</button>
+</div>
+
+<main class="app-layout">
+
+  <!-- ═══ LEFT COLUMN ═══ -->
+  <div>
+    <div class="panel">
+      <div class="panel-header"><h2>Add to Pantry</h2><span>📦</span></div>
+      <div class="panel-body">
+        <div class="add-form">
+          <div class="form-group">
+            <label>Item Name</label>
+            <input type="text" id="inp-name" placeholder="e.g. Garlic" />
+          </div>
+          <div class="form-group">
+            <label>Quantity</label>
+            <input type="text" id="inp-qty" placeholder="e.g. 2 pieces" />
+          </div>
+          <!-- ★ NEW: Category dropdown for ML prediction -->
+          <div class="form-group">
+            <label>Category <span style="color:var(--fern);font-size:0.6rem;">(AI suggest)</span></label>
+            <select id="inp-category" onchange="onCategoryChange()">
+              <option value="">— Select —</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Expiry Date</label>
+            <input type="date" id="inp-date" />
+          </div>
+          <button class="btn-add" onclick="addItem()">＋ Add</button>
+        </div>
+        <!-- ★ NEW: AI prediction hint -->
+        <div id="predict-hint"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <h2>Your Inventory</h2>
+        <span id="inv-count" style="font-size:0.75rem; color:var(--ink-muted); font-family:monospace;"></span>
+      </div>
+      <div class="panel-body">
+        <div class="filter-bar">
+          <input class="search-input" id="search-input" placeholder="Search items..." oninput="renderInventory()" />
+          <button class="filter-btn active" data-filter="all" onclick="setFilter(this)">All</button>
+          <button class="filter-btn" data-filter="Fresh" onclick="setFilter(this)">🟢 Fresh</button>
+          <button class="filter-btn" data-filter="Expiring Soon" onclick="setFilter(this)">🟠 Expiring</button>
+          <button class="filter-btn" data-filter="Expired" onclick="setFilter(this)">🔴 Expired</button>
+        </div>
+        <div id="inventory-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ RIGHT COLUMN ═══ -->
+  <div>
+    <!-- Recipe Suggestions -->
+    <div class="panel">
+      <div class="panel-header"><h2>AI Recipe Suggestions</h2><span>🤖</span></div>
+      <div class="panel-body" id="recommendations-panel">
+        <div class="spinner"><div class="spin"></div><span style="font-size:0.8rem;color:var(--ink-muted);">Loading recipes…</span></div>
+      </div>
+    </div>
+
+    <!-- ★ NEW: ML Shelf Life Predictor Panel -->
+    <div class="predict-panel">
+      <div class="panel-header">
+        <h2>🔬 Shelf Life Predictor</h2>
+        <span style="font-size:0.7rem;color:var(--ink-muted);font-family:monospace;">ML Model</span>
+      </div>
+      <div class="predict-form-inner">
+        <p style="font-size:0.78rem;color:var(--ink-muted);line-height:1.5;">
+          Select a category below to get the ML model's predicted shelf life and a suggested expiry date.
+        </p>
+        <div class="form-group">
+          <label>Grocery Category</label>
+          <select id="pred-category">
+            <option value="">— Select Category —</option>
+          </select>
+        </div>
+        <div class="predict-row">
+          <div class="form-group">
+            <label>Unit Price ($)</label>
+            <input type="number" id="pred-price" placeholder="e.g. 3.50" step="0.01" min="0" value="5.00" />
+          </div>
+          <div class="form-group">
+            <label>Stock Qty</label>
+            <input type="number" id="pred-stock" placeholder="e.g. 50" min="0" value="50" />
+          </div>
+        </div>
+        <button class="btn-predict" onclick="runPredict()">🔮 Predict Shelf Life</button>
+      </div>
+
+      <!-- Result Area -->
+      <div id="predict-result">
+        <div class="predict-result-grid">
+          <div class="pred-stat">
+            <div class="pred-stat-label">Predicted Shelf Life</div>
+            <div class="pred-stat-value" id="pr-days">—</div>
+            <div class="pred-stat-sub">days from today</div>
+          </div>
+          <div class="pred-stat">
+            <div class="pred-stat-label">Category Average</div>
+            <div class="pred-stat-value" id="pr-avg">—</div>
+            <div class="pred-stat-sub">historical average</div>
+          </div>
+        </div>
+        <div class="pred-expiry-date">
+          📅 Suggested expiry date: <strong id="pr-date">—</strong>
+        </div>
+        <button class="btn-use-date" onclick="applyPredictedDate()">
+          ✅ Use This Date in Add Form
+        </button>
+        <div class="pred-mae-note" id="pr-mae"></div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<!-- Edit Modal -->
+<div class="modal-overlay" id="edit-modal">
+  <div class="modal">
+    <h3>✏️ Edit Item</h3>
+    <input type="hidden" id="edit-id" />
+    <div class="form-group"><label>Item Name</label><input type="text" id="edit-name" /></div>
+    <div class="form-group"><label>Quantity</label><input type="text" id="edit-qty" /></div>
+    <div class="form-group">
+      <label>Category (for AI date)</label>
+      <select id="edit-category"><option value="">— Optional —</option></select>
+    </div>
+    <div class="form-group"><label>Expiry Date</label><input type="date" id="edit-date" /></div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-save" onclick="saveEdit()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+{% include '_footer.html' %}
+
+<div id="toast"></div>
+
+<script>
+  // ─────────────────────────────────────────
+  // State
+  // ─────────────────────────────────────────
+  let allItems      = [];
+  let activeFilter  = 'all';
+  let mlCategories  = {};     // { "Dairy": 126, "Bakery": 139, ... }
+  let lastPredicted = null;   // { predicted_days, suggested_expiry }
+
+  // ─────────────────────────────────────────
+  // Utilities
+  // ─────────────────────────────────────────
+  function toast(msg, dur = 2600) {
+    const el = document.getElementById('toast');
+    el.textContent = msg; el.classList.add('show');
+    setTimeout(() => el.classList.remove('show'), dur);
+  }
+
+  function escHtml(s) {
+    return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  function setFilter(btn) {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    activeFilter = btn.dataset.filter;
+    renderInventory();
+  }
+
+  // ─────────────────────────────────────────
+  // ★ Load ML categories on page load
+  // ─────────────────────────────────────────
+  async function loadMLCategories() {
+    try {
+      const res  = await fetch('/api/predict/categories');
+      const data = await res.json();
+      if (data.error) { console.warn('ML model:', data.error); return; }
+
+      mlCategories = data.category_averages || {};
+      const cats   = data.categories || [];
+
+      // Populate all category dropdowns
+      const opts = cats.map(c =>
+        `<option value="${escHtml(c)}">${escHtml(c)} (~${data.category_averages[c] || '?'}d avg)</option>`
+      ).join('');
+      const placeholder = '<option value="">— Select —</option>';
+      const placeholder2 = '<option value="">— Select Category —</option>';
+      const placeholder3 = '<option value="">— Optional —</option>';
+
+      document.getElementById('inp-category').innerHTML  = placeholder  + opts;
+      document.getElementById('pred-category').innerHTML = placeholder2 + opts;
+      document.getElementById('edit-category').innerHTML = placeholder3 + opts;
+    } catch(e) {
+      console.warn('Could not load ML categories:', e);
+    }
+  }
+
+  // ─────────────────────────────────────────
+  // ★ Category selected in Add Form → auto-predict & show hint
+  // ─────────────────────────────────────────
+  async function onCategoryChange() {
+    const cat  = document.getElementById('inp-category').value;
+    const hint = document.getElementById('predict-hint');
+    if (!cat) { hint.style.display = 'none'; return; }
+
+    hint.style.display = 'block';
+    hint.innerHTML = '⏳ Predicting shelf life…';
+
+    try {
+      const res  = await fetch('/api/predict', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ category: cat, unit_price: 5.0, stock_quantity: 50 })
+      });
+      const data = await res.json();
+      if (data.error) { hint.innerHTML = `⚠️ ${escHtml(data.error)}`; return; }
+
+      lastPredicted = data;
+      hint.style.display = 'block';
+      hint.innerHTML = `
+        🤖 <strong>${escHtml(cat)}</strong> items typically last
+        <strong>${data.predicted_days} days</strong>
+        (category avg: ${data.category_avg_days}d). Suggested expiry:
+        <span class="hint-date" onclick="applyHintDate()" title="Click to auto-fill expiry date">
+          📅 ${data.suggested_expiry}
+        </span>
+      `;
+    } catch(e) {
+      hint.innerHTML = '⚠️ Could not get AI prediction.';
+    }
+  }
+
+  function applyHintDate() {
+    if (lastPredicted && lastPredicted.suggested_expiry) {
+      document.getElementById('inp-date').value = lastPredicted.suggested_expiry;
+      toast(`📅 Expiry date set to ${lastPredicted.suggested_expiry}`);
+    }
+  }
+
+  // ─────────────────────────────────────────
+  // ★ ML Predict Panel (standalone predictor)
+  // ─────────────────────────────────────────
+  async function runPredict() {
+    const cat   = document.getElementById('pred-category').value;
+    const price = parseFloat(document.getElementById('pred-price').value) || 5.0;
+    const stock = parseInt(document.getElementById('pred-stock').value)   || 50;
+
+    if (!cat) { toast('⚠️ Please select a category first.'); return; }
+
+    const btn = document.querySelector('.btn-predict');
+    btn.disabled = true; btn.textContent = '⏳ Predicting…';
+
+    try {
+      const res  = await fetch('/api/predict', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ category: cat, unit_price: price, stock_quantity: stock })
+      });
+      const data = await res.json();
+
+      if (data.error) { toast('⚠️ ' + data.error); return; }
+
+      document.getElementById('pr-days').textContent = data.predicted_days + 'd';
+      document.getElementById('pr-avg').textContent  = data.category_avg_days + 'd';
+      document.getElementById('pr-date').textContent = data.suggested_expiry;
+      document.getElementById('pr-mae').textContent  = data.mae_days
+        ? `Model accuracy: ±${data.mae_days} days (MAE)`
+        : '';
+
+      lastPredicted = data;
+      document.getElementById('predict-result').style.display = 'block';
+      toast(`🔬 ${cat}: predicted ${data.predicted_days} days shelf life`);
+    } catch(e) {
+      toast('⚠️ Prediction failed. Check if model is trained.');
+    } finally {
+      btn.disabled = false; btn.textContent = '🔮 Predict Shelf Life';
+    }
+  }
+
+  function applyPredictedDate() {
+    if (!lastPredicted || !lastPredicted.suggested_expiry) return;
+    document.getElementById('inp-date').value = lastPredicted.suggested_expiry;
+    if (lastPredicted.category) {
+      const catSel = document.getElementById('inp-category');
+      const opt = Array.from(catSel.options).find(o => o.value === lastPredicted.category);
+      if (opt) { catSel.value = lastPredicted.category; }
+    }
+    toast(`✅ Expiry date auto-filled: ${lastPredicted.suggested_expiry}`);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // ─────────────────────────────────────────
+  // Inventory Rendering (with predicted vs actual chip)
+  // ─────────────────────────────────────────
+  function renderInventory() {
+    const q     = document.getElementById('search-input').value.toLowerCase();
+    let items   = allItems;
+    if (activeFilter !== 'all') items = items.filter(i => i.status === activeFilter);
+    if (q) items = items.filter(i => i.item_name.toLowerCase().includes(q));
+
+    const list = document.getElementById('inventory-list');
+    document.getElementById('inv-count').textContent = `${items.length} item${items.length !== 1 ? 's' : ''}`;
+
+    if (!items.length) {
+      list.innerHTML = `<div class="empty-state"><div class="empty-icon">🔍</div><p>No items match your filter.</p></div>`;
+      return;
+    }
+
+    list.innerHTML = items.map(i => {
+      const borderCls = i.status === 'Expiring Soon' ? 'border-expiring' : i.status === 'Expired' ? 'border-expired' : 'border-fresh';
+      const badgeCls  = i.status === 'Expiring Soon' ? 'badge-expiring' : i.status === 'Expired' ? 'badge-expired' : 'badge-fresh';
+      const daysText  = i.days_remaining !== null
+        ? (i.days_remaining < 0 ? `${Math.abs(i.days_remaining)}d overdue` : i.days_remaining === 0 ? 'Today!' : `${i.days_remaining}d left`)
+        : '';
+
+      // Predicted vs actual chip
+      let predChip = '';
+      if (i.category && mlCategories[i.category] !== undefined) {
+        const avg  = mlCategories[i.category];
+        const over = i.days_remaining !== null && i.days_remaining < 0;
+        predChip = `<span class="pred-chip ${over ? 'over' : ''}" title="ML predicted avg for ${i.category}">
+          🤖 avg ${avg}d</span>`;
+      }
+
+      return `
+        <div class="inv-item ${borderCls}">
+          <div>
+            <div class="inv-name">${escHtml(i.item_name)}</div>
+            <div class="inv-meta">${escHtml(i.quantity)} · Exp: ${i.expiry_date}${daysText ? ` · ${daysText}` : ''}</div>
+          </div>
+          <span class="badge ${badgeCls}">${i.status}</span>
+          ${predChip}
+          <button class="btn-icon btn-edit"   title="Edit"   onclick="openEdit(${i.id})">✏️</button>
+          <button class="btn-icon btn-delete" title="Delete" onclick="deleteItem(${i.id})">✕</button>
+        </div>`;
+    }).join('');
+  }
+
+  function updateStats() {
+    document.getElementById('s-total').textContent    = allItems.length;
+    document.getElementById('s-fresh').textContent    = allItems.filter(i => i.status === 'Fresh').length;
+    document.getElementById('s-expiring').textContent = allItems.filter(i => i.status === 'Expiring Soon').length;
+    document.getElementById('s-expired').textContent  = allItems.filter(i => i.status === 'Expired').length;
+  }
+
+  async function loadInventory() {
+    const res = await fetch('/api/inventory');
+    allItems  = await res.json();
+    updateStats();
+    renderInventory();
+  }
+
+  // ─────────────────────────────────────────
+  // Add Item
+  // ─────────────────────────────────────────
+  async function addItem() {
+    const item_name   = document.getElementById('inp-name').value.trim();
+    const quantity    = document.getElementById('inp-qty').value.trim();
+    const expiry_date = document.getElementById('inp-date').value;
+
+    if (!item_name || !quantity || !expiry_date) { toast('⚠️ Fill in all fields first!'); return; }
+
+    const res = await fetch('/api/inventory', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ item_name, quantity, expiry_date })
+    });
+
+    if (res.ok) {
+      document.getElementById('inp-name').value     = '';
+      document.getElementById('inp-qty').value      = '';
+      document.getElementById('inp-category').value = '';
+      document.getElementById('predict-hint').style.display = 'none';
+      toast('✅ Item added to your pantry!');
+      refreshAll();
+    }
+  }
+
+  async function deleteItem(id) {
+    if (!confirm('Remove this item from your pantry?')) return;
+    await fetch(`/api/inventory/${id}`, { method: 'DELETE' });
+    toast('🗑️ Item removed.');
+    refreshAll();
+  }
+
+  // ─────────────────────────────────────────
+  // Edit Modal
+  // ─────────────────────────────────────────
+  function openEdit(id) {
+    const item = allItems.find(i => i.id === id);
+    if (!item) return;
+    document.getElementById('edit-id').value   = id;
+    document.getElementById('edit-name').value = item.item_name;
+    document.getElementById('edit-qty').value  = item.quantity;
+    document.getElementById('edit-date').value = item.expiry_date;
+    document.getElementById('edit-modal').classList.add('open');
+  }
+
+  function closeModal() {
+    document.getElementById('edit-modal').classList.remove('open');
+  }
+
+  async function saveEdit() {
+    const id          = document.getElementById('edit-id').value;
+    const item_name   = document.getElementById('edit-name').value.trim();
+    const quantity    = document.getElementById('edit-qty').value.trim();
+    const expiry_date = document.getElementById('edit-date').value;
+    if (!item_name || !quantity || !expiry_date) { toast('⚠️ All fields required!'); return; }
+    await fetch(`/api/inventory/${id}`, { method: 'DELETE' });
+    await fetch('/api/inventory', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ item_name, quantity, expiry_date })
+    });
+    closeModal();
+    toast('✅ Item updated!');
+    refreshAll();
+  }
+
+  document.getElementById('edit-modal').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+  });
+
+  // ─────────────────────────────────────────
+  // Recipes Panel
+  // ─────────────────────────────────────────
+  async function loadRecipes() {
+    const panel = document.getElementById('recommendations-panel');
+    const res   = await fetch('/api/recommend');
+    const data  = await res.json();
+    let html    = '';
+
+    if (data.expiring_items && data.expiring_items.length) {
+      html += `<div class="expiring-banner">⚠️ <div><strong>Use Soon:</strong> ${data.expiring_items.join(', ')} ${data.expiring_items.length === 1 ? 'is' : 'are'} expiring! Recipes below use them.</div></div>`;
+    }
+
+    const all = [
+      ...(data.recommendations || []).slice(0,3).map(r => ({...r, high: true})),
+      ...(data.other_recipes   || []).slice(0,3).map(r => ({...r, high: false})),
+    ];
+
+    if (!all.length) {
+      panel.innerHTML = (html || '') + `<div class="empty-state"><div class="empty-icon">🍳</div><p>Add ingredients to unlock AI recipe ideas!</p></div>`;
+      return;
+    }
+
+    panel.innerHTML = html + all.map(r => `
+      <div class="recipe-card ${r.high ? 'priority-high' : ''}">
+        ${r.high ? '<div class="save-ribbon">♻️ Uses Your Expiring Items</div>' : ''}
+        <div class="recipe-card-inner">
+          <img class="recipe-img" src="${r.image || 'https://placehold.co/75x75/f0ebe0/3a5a40?text=🍽️'}" alt="${escHtml(r.name)}" loading="lazy" />
+          <div>
+            <div class="recipe-name">${escHtml(r.name)}</div>
+            <p class="recipe-desc">${escHtml(r.description)}</p>
+            <div class="recipe-ingredients">
+              ${(r.ingredients||[]).map(ing => {
+                const missing = (r.missed_list||[]).includes(ing);
+                return `<span class="ing-tag ${missing?'missing':''}">${missing?'❌ ':''}${escHtml(ing)}</span>`;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      </div>`).join('');
+  }
+
+  // ─────────────────────────────────────────
+  // Email Alert
+  // ─────────────────────────────────────────
+  async function sendExpiryAlert() {
+    const btn = document.getElementById('email-alert-btn');
+    btn.disabled = true; btn.textContent = '📧 Sending...';
+    try {
+      const res  = await fetch('/api/send-expiry-alert', { method: 'POST' });
+      const data = await res.json();
+      toast(res.ok ? '✅ ' + data.message : '⚠️ ' + data.error);
+    } catch(e) {
+      toast('⚠️ Something went wrong sending the email.');
+    } finally {
+      btn.disabled = false; btn.textContent = '📧 Email Me Expiry Alert';
+    }
+  }
+
+  // ─────────────────────────────────────────
+  // Init
+  // ─────────────────────────────────────────
+  function refreshAll() { loadInventory(); loadRecipes(); }
+
+  document.getElementById('inp-date').value = new Date().toISOString().split('T')[0];
+  document.getElementById('inp-name').addEventListener('keydown', e => { if (e.key === 'Enter') addItem(); });
+
+  // Load categories first, then data
+  loadMLCategories().then(() => refreshAll());
+</script>
+</body>
+</html>
